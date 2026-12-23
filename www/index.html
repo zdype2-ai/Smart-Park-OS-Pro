@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartPark OS</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #1f293d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.25);
+      --open: #10b981;
+      --closed: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-view {
+      animation: fadeIn 0.2s ease;
+    }
+
+    .login-wrapper {
+      min-height: 100vh;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 0 22px var(--primary-glow);
+    }
+
+    .login-wrapper h1 {
+      font-size: 1.65rem;
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .err-box {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 11px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-gate {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 0.98rem;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-gate:hover {
+      filter: brightness(1.08);
+    }
+
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .pass-wrap input {
+      margin-bottom: 0;
+      padding-right: 64px;
+    }
+
+    .btn-pass-toggle {
+      position: absolute;
+      right: 10px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      background: rgba(59, 130, 246, 0.16);
+      color: var(--primary);
+      border-radius: 8px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .auth-tab.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .app-role {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 270px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      z-index: 40;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transform: translateX(-100%);
+      transition: 0.25s ease;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-profile {
+      padding-bottom: 16px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: rgba(59, 130, 246, 0.16);
+      color: var(--text);
+    }
+
+    .drawer-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 12px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .main-content {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .main-content h2 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box strong {
+      font-size: 1.65rem;
+    }
+
+    .slot-card, .staff-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .status-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-badge.open { color: var(--open); }
+    .status-badge.open .dot { background: var(--open); }
+    .status-badge.closed { color: var(--closed); }
+    .status-badge.closed .dot { background: var(--closed); }
+
+    .btn-sm, .btn-view, .btn-fire {
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      background: rgba(59, 130, 246, 0.16);
+      color: var(--primary);
+    }
+
+    .btn-sm:hover, .btn-view:hover {
+      background: rgba(59, 130, 246, 0.28);
+    }
+
+    .btn-fire {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      margin-left: 6px;
+    }
+
+    .btn-fire:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .pass-txt {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* --- AUDIT LOG --- */
+    .audit-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .audit-row {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+
+    .audit-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .audit-actor {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .audit-role-tag {
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.16);
+      color: var(--primary);
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN & SIGNUP SCREEN -->
+  <div id="loginScreen" class="app-shell login-wrapper animate-view">
+    <div class="brand-logo">P</div>
+    <h1>SmartPark OS</h1>
+    <p class="sub" id="authSubtitle">Sign in to access parking terminal</p>
+
+    <div class="auth-tabs">
+      <button type="button" id="tabLogin" class="auth-tab active">Sign In</button>
+      <button type="button" id="tabSignup" class="auth-tab">Guest Sign Up</button>
+    </div>
+
+    <div id="loginErr" class="err-box">Wrong username/email or password.</div>
+
+    <!-- SIGN IN FORM -->
+    <form id="loginForm" class="card" action="javascript:void(0);">
+      <label for="uIn">Username or Email</label>
+      <input type="text" id="uIn" placeholder="Enter username or email" autocomplete="username" />
+
+      <label for="pIn">Password</label>
+      <div class="pass-wrap">
+        <input type="password" id="pIn" placeholder="Enter password" autocomplete="current-password" />
+        <button type="button" id="toggleLoginPassBtn" class="btn-pass-toggle">View</button>
+      </div>
+
+      <button type="submit" id="btnSignIn" class="btn-primary">Sign In</button>
+    </form>
+
+    <!-- GUEST SIGN UP FORM -->
+    <form id="signupForm" class="card hidden" action="javascript:void(0);">
+      <label for="regEmail">Email Address</label>
+      <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" />
+
+      <label for="regPass">Create Password</label>
+      <div class="pass-wrap">
+        <input type="password" id="regPass" placeholder="Create a password" autocomplete="new-password" />
+        <button type="button" id="toggleRegPassBtn" class="btn-pass-toggle">View</button>
+      </div>
+
+      <button type="submit" id="btnCreateGuest" class="btn-primary">Create Guest Account</button>
+    </form>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="app-header">
+      <div class="header-left">
+        <button type="button" id="openDrawerBtn" class="icon-btn">☰</button>
+        <div>
+          <div class="app-title" id="pageTitle">Live Parking</div>
+          <div class="app-role" id="headerRole">OPERATOR</div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="soundToggleBtn">🔊</button>
+    </header>
+
+    <!-- NAVIGATION DRAWER -->
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <aside id="navDrawer" class="drawer">
+      <div class="drawer-profile">
+        <div class="brand-logo" style="width:42px;height:42px;font-size:1.1rem;margin-bottom:10px;">P</div>
+        <strong id="drawerUser">User</strong><br />
+        <span class="app-role" id="drawerRole">OPERATOR</span>
+      </div>
+
+      <button type="button" class="nav-item active" id="nav-parking">🅿 Live Parking Bays</button>
+      <button type="button" class="nav-item" id="nav-staff">👥 Staff Management</button>
+      <button type="button" class="nav-item" id="nav-audit">📜 Audit Log</button>
+      <button type="button" class="nav-item" id="nav-profile">👤 My Profile</button>
+      <button type="button" class="nav-item" id="nav-hardware">🔌 Arduino Hardware</button>
+
+      <div class="drawer-footer">
+        <button type="button" id="btnLogout" class="btn-logout">⏻ Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- PARKING VIEW -->
+      <section id="view-parking" class="animate-view">
+        <div class="stats-grid">
+          <div class="stat-box"><span>Open</span><strong id="openNum" style="color:var(--open)">3</strong></div>
+          <div class="stat-box"><span>Occupied</span><strong id="occNum" style="color:var(--closed)">0</strong></div>
+          <div class="stat-box"><span>Total</span><strong>3</strong></div>
+        </div>
+
+        <!-- GATE ACCESS PANEL (Visible to Gate Access, Operator, Management, Owner; Hidden for Guest) -->
+        <div id="gateControlCard" class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <h2 style="margin-bottom:2px;">Entrance Gate Control</h2>
+              <p class="sub" style="margin-bottom:0;">Trigger main barrier gate open cycle</p>
+            </div>
+            <span id="gateStateBadge" class="status-badge closed"><span class="dot"></span> Closed</span>
+          </div>
+          <button type="button" id="btnOpenGate" class="btn-gate">🚧 Open Entrance Gate</button>
+        </div>
+
+        <h2>Parking Bay Control</h2>
+        <div id="slotsList"></div>
+      </section>
+
+      <!-- STAFF VIEW (Management & Owner only) -->
+      <section id="view-staff" class="hidden animate-view">
+        <div class="card">
+          <h2>Add New Staff / Access Account</h2>
+          <p class="sub" id="hireRoleHint" style="margin-bottom:14px;">Create login credentials for authorized personnel</p>
+          <form id="hireForm" action="javascript:void(0);">
+            <label for="newU">Username or Email</label>
+            <input type="text" id="newU" placeholder="e.g. sarah or sarah@park.com" />
+
+            <label for="newP">Assign Password</label>
+            <input type="text" id="newP" placeholder="Assign password" />
+
+            <label for="newRole">Role</label>
+            <select id="newRole"></select>
+
+            <button type="submit" id="btnCreateUser" class="btn-primary">+ Create Account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Active Personnel & Access Roles</h2>
+          <div id="staffList"></div>
+        </div>
+      </section>
+
+      <!-- AUDIT LOG VIEW (Owner only) -->
+      <section id="view-audit" class="hidden animate-view">
+        <div class="card">
+          <div class="audit-header-bar">
+            <div>
+              <h2 style="margin-bottom:2px;">Owner Audit Log</h2>
+              <p class="sub" style="margin-bottom:0;">Complete history of every action taken across SmartPark OS</p>
+            </div>
+            <button type="button" id="btnClearAudit" class="btn-fire">Clear Log</button>
+          </div>
+          <div id="auditList"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE VIEW -->
+      <section id="view-profile" class="hidden animate-view">
+        <div class="card">
+          <h2>Profile Management</h2>
+          <p class="sub">Change your username/email or password</p>
+          <form id="profileForm" action="javascript:void(0);">
+            <label for="profU">Username / Email</label>
+            <input type="text" id="profU" />
+
+            <label for="profP">Password</label>
+            <input type="text" id="profP" />
+
+            <button type="submit" id="btnSaveProfile" class="btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- HARDWARE VIEW -->
+      <section id="view-hardware" class="hidden animate-view">
+        <div class="card">
+          <h2>Arduino USB Connection</h2>
+          <p class="sub">Connect your Arduino via USB (9600 baud). Expected serial message: 1:1 (Open) or 1:0 (Occupied).</p>
+          <p style="margin-bottom:16px;font-size:0.9rem;">Connection Status: <strong id="ardStatus" style="color:var(--closed)">Disconnected</strong></p>
+          <button type="button" id="btnConnectArduino" class="btn-primary">Connect Arduino USB</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      // --- SAFE STORAGE WRAPPER ---
+      const memStore = {};
+      function safeGet(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return memStore[key] || null; }
+      }
+      function safeSet(key, val) {
+        memStore[key] = val;
+        try { window.localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      // --- ROLE HIERARCHY ---
+      // Higher number = higher rank
+      const ROLE_RANK = {
+        guest: 1,
+        gate: 2,
+        operator: 3,
+        management: 4,
+        owner: 5
+      };
+
+      const ROLE_LABELS = {
+        guest: 'Guest (View Only)',
+        gate: 'Gate Access (Open Gate Only)',
+        operator: 'Operator (Gate + Bays)',
+        management: 'Management',
+        owner: 'Owner'
+      };
+
+      // --- STATE & STORAGE ---
+      let users = [];
+      try { users = JSON.parse(safeGet('sp_users')) || []; } catch (e) { users = []; }
+      if (!Array.isArray(users) || users.length === 0) {
+        users = [{ u: 'admin', p: 'admin', role: 'owner' }];
+      }
+
+      let slots = [];
+      try { slots = JSON.parse(safeGet('sp_slots')) || []; } catch (e) { slots = []; }
+      if (!Array.isArray(slots) || slots.length === 0) {
+        slots = [
+          { id: 1, name: 'Spot 01', open: true },
+          { id: 2, name: 'Spot 02', open: true },
+          { id: 3, name: 'Spot 03', open: true }
+        ];
+      }
+
+      let auditLogs = [];
+      try { auditLogs = JSON.parse(safeGet('sp_audit')) || []; } catch (e) { auditLogs = []; }
+      if (!Array.isArray(auditLogs)) auditLogs = [];
+
+      let me = null;
+      let soundEnabled = true;
+      let arduinoWriter = null;
+      let gateTimer = null;
+
+      function save() {
+        safeSet('sp_users', JSON.stringify(users));
+        safeSet('sp_slots', JSON.stringify(slots));
+        safeSet('sp_audit', JSON.stringify(auditLogs));
+      }
+      save();
+
+      // --- AUDIT LOGGING ENGINE ---
+      function logAction(actionText, actorOverride, roleOverride) {
+        const actor = actorOverride || (me ? me.u : 'System');
+        const role = roleOverride || (me ? me.role : 'system');
+        const now = new Date();
+        const timeStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        auditLogs.unshift({
+          id: Date.now() + Math.random(),
+          time: timeStr,
+          actor: actor,
+          role: role,
+          action: actionText
+        });
+
+        if (auditLogs.length > 300) auditLogs.length = 300;
+        save();
+
+        if (me && me.role === 'owner') {
+          renderAudit();
+        }
+      }
+
+      // --- SOUND EFFECTS ENGINE ---
+      let audioCtx = null;
+      function playTone(freq, type, duration, delay) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const d = delay || 0;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + d);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime + d);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + d);
+          osc.stop(audioCtx.currentTime + d + duration);
+        } catch (e) {}
+      }
+
+      const sfx = {
+        click: () => playTone(600, 'sine', 0.06, 0),
+        toggleOn: () => { playTone(520, 'triangle', 0.09, 0); playTone(780, 'triangle', 0.12, 0.07); },
+        toggleOff: () => { playTone(480, 'triangle', 0.09, 0); playTone(320, 'triangle', 0.14, 0.07); },
+        gate: () => { playTone(440, 'triangle', 0.1, 0); playTone(660, 'triangle', 0.14, 0.08); playTone(880, 'triangle', 0.18, 0.16); },
+        login: () => { playTone(440, 'sine', 0.1, 0); playTone(554, 'sine', 0.1, 0.08); playTone(659, 'sine', 0.18, 0.16); },
+        error: () => { playTone(180, 'sawtooth', 0.18, 0); playTone(150, 'sawtooth', 0.22, 0.12); }
+      };
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      // --- AUTH UI HELPERS ---
+      function toggleInputPass(inputId, btn) {
+        sfx.click();
+        const inp = document.getElementById(inputId);
+        if (!inp) return;
+        if (inp.type === 'password') {
+          inp.type = 'text';
+          btn.textContent = 'Hide';
+        } else {
+          inp.type = 'password';
+          btn.textContent = 'View';
+        }
+      }
+
+      function switchAuthMode(mode) {
+        sfx.click();
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const tabLogin = document.getElementById('tabLogin');
+        const tabSignup = document.getElementById('tabSignup');
+        const sub = document.getElementById('authSubtitle');
+        const loginErr = document.getElementById('loginErr');
+        if (loginErr) loginErr.style.display = 'none';
+
+        if (mode === 'signup') {
+          loginForm.classList.add('hidden');
+          signupForm.classList.remove('hidden');
+          tabLogin.classList.remove('active');
+          tabSignup.classList.add('active');
+          sub.textContent = 'Register with your email for Guest access';
+        } else {
+          signupForm.classList.add('hidden');
+          loginForm.classList.remove('hidden');
+          tabSignup.classList.remove('active');
+          tabLogin.classList.add('active');
+          sub.textContent = 'Sign in to access parking terminal';
+        }
+      }
+
+      // --- MENU DRAWER & PAGE SWITCHING ---
+      function toggleDrawer(open) {
+        sfx.click();
+        document.getElementById('navDrawer').classList.toggle('open', open);
+        document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      }
+
+      function navigate(page) {
+        // Enforce permissions on navigation
+        if (page === 'staff' && (!me || ROLE_RANK[me.role] < ROLE_RANK.management)) return;
+        if (page === 'audit' && (!me || me.role !== 'owner')) return;
+        if (page === 'hardware' && (!me || ROLE_RANK[me.role] < ROLE_RANK.operator)) return;
+
+        sfx.click();
+        toggleDrawer(false);
+        const pages = ['parking', 'staff', 'audit', 'profile', 'hardware'];
+        const titles = {
+          parking: 'Live Parking',
+          staff: 'Staff Management',
+          audit: 'Owner Audit Log',
+          profile: 'My Profile',
+          hardware: 'Arduino Hardware'
+        };
+
+        pages.forEach(p => {
+          const sec = document.getElementById('view-' + p);
+          const nav = document.getElementById('nav-' + p);
+          if (sec) sec.classList.toggle('hidden', p !== page);
+          if (nav) nav.classList.toggle('active', p === page);
+        });
+
+        document.getElementById('pageTitle').textContent = titles[page];
+
+        if (page === 'profile' && me) {
+          document.getElementById('profU').value = me.u;
+          document.getElementById('profP').value = me.p;
+        }
+        if (page === 'audit' && me && me.role === 'owner') {
+          renderAudit();
+        }
+      }
+
+      // --- POPULATE HIRE ROLE DROPDOWN BASED ON LOGGED-IN RANK ---
+      function populateHireRoles() {
+        const sel = document.getElementById('newRole');
+        const hint = document.getElementById('hireRoleHint');
+        if (!sel || !me) return;
+        sel.innerHTML = '';
+
+        const myRank = ROLE_RANK[me.role] || 0;
+        // Management (rank 4) can only hire ranks strictly under Management (gate, operator)
+        // Owner (rank 5) can hire gate, operator, management
+        const assignable = ['gate', 'operator', 'management'].filter(r => ROLE_RANK[r] < myRank);
+
+        assignable.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r;
+          opt.textContent = ROLE_LABELS[r];
+          sel.appendChild(opt);
+        });
+
+        if (hint) {
+          hint.textContent = me.role === 'management'
+            ? 'Management can hire ranks below Management (Gate Access & Operator)'
+            : 'Owner can create Gate Access, Operator, and Management accounts';
+        }
+      }
+
+      // --- ENTER APP SESSION ---
+      function startSession(userObj) {
+        me = userObj;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+
+        document.getElementById('drawerUser').textContent = me.u;
+        document.getElementById('drawerRole').textContent = me.role.toUpperCase();
+        document.getElementById('headerRole').textContent = me.role.toUpperCase();
+
+        const myRank = ROLE_RANK[me.role] || 0;
+        const canOpenGate = myRank >= ROLE_RANK.gate;         // gate, operator, management, owner
+        const canManageStaff = myRank >= ROLE_RANK.management; // management, owner ONLY (operator excluded)
+        const canHardware = myRank >= ROLE_RANK.operator;      // operator, management, owner
+        const isOwner = me.role === 'owner';
+
+        document.getElementById('gateControlCard').classList.toggle('hidden', !canOpenGate);
+        document.getElementById('nav-staff').classList.toggle('hidden', !canManageStaff);
+        document.getElementById('nav-audit').classList.toggle('hidden', !isOwner);
+        document.getElementById('nav-hardware').classList.toggle('hidden', !canHardware);
+
+        if (canManageStaff) {
+          populateHireRoles();
+          renderStaff();
+        }
+        if (isOwner) {
+          renderAudit();
+        }
+        renderSlots();
+        navigate('parking');
+      }
+
+      // --- LOGIN, GUEST SIGNUP & LOGOUT ---
+      function handleLogin(e) {
+        if (e) e.preventDefault();
+        const uVal = document.getElementById('uIn').value.trim().toLowerCase();
+        const pVal = document.getElementById('pIn').value.trim();
+        const loginErr = document.getElementById('loginErr');
+
+        if (!uVal || !pVal) {
+          sfx.error();
+          loginErr.textContent = 'Please enter both username/email and password.';
+          loginErr.style.display = 'block';
+          return;
+        }
+
+        try {
+          const stored = JSON.parse(safeGet('sp_users'));
+          if (Array.isArray(stored) && stored.length > 0) users = stored;
+        } catch (err) {}
+
+        const found = users.find(x => x.u.toLowerCase() === uVal && x.p === pVal);
+        if (!found) {
+          sfx.error();
+          loginErr.textContent = 'Wrong username/email or password.';
+          loginErr.style.display = 'block';
+          logAction('Failed login attempt for "' + uVal + '"', uVal, 'unknown');
+          return;
+        }
+        sfx.login();
+        loginErr.style.display = 'none';
+        document.getElementById('uIn').value = '';
+        document.getElementById('pIn').value = '';
+
+        startSession(found);
+        logAction('Signed into terminal');
+        showToast('Welcome, ' + me.u);
+      }
+
+      function handleSignup(e) {
+        if (e) e.preventDefault();
+        const email = document.getElementById('regEmail').value.trim();
+        const pass = document.getElementById('regPass').value.trim();
+
+        if (!email || !pass) {
+          sfx.error();
+          return showToast('Enter an email and password');
+        }
+
+        if (users.some(x => x.u.toLowerCase() === email.toLowerCase())) {
+          sfx.error();
+          return showToast('Email is already registered!');
+        }
+
+        const newGuest = { u: email, p: pass, role: 'guest' };
+        users.push(newGuest);
+        save();
+
+        sfx.login();
+        document.getElementById('regEmail').value = '';
+        document.getElementById('regPass').value = '';
+
+        startSession(newGuest);
+        logAction('Registered new Guest account');
+        showToast('Guest account created!');
+      }
+
+      function logout() {
+        sfx.click();
+        toggleDrawer(false);
+        if (me) {
+          logAction('Signed out of terminal');
+        }
+        me = null;
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        switchAuthMode('login');
+        showToast('Signed out');
+      }
+
+      // --- ENTRANCE GATE CONTROL ---
+      async function triggerOpenGate() {
+        if (!me || ROLE_RANK[me.role] < ROLE_RANK.gate) return;
+        sfx.gate();
+        const badge = document.getElementById('gateStateBadge');
+        badge.className = 'status-badge open';
+        badge.innerHTML = '<span class="dot"></span> Opening (5s)';
+
+        logAction('Opened entrance gate');
+        showToast('Entrance gate opened');
+
+        if (arduinoWriter) {
+          try {
+            await arduinoWriter.write('GATE:OPEN\n');
+          } catch (err) { console.error(err); }
+        }
+
+        clearTimeout(gateTimer);
+        gateTimer = setTimeout(() => {
+          badge.className = 'status-badge closed';
+          badge.innerHTML = '<span class="dot"></span> Closed';
+        }, 5000);
+      }
+
+      // --- PARKING SPOTS ---
+      function renderSlots() {
+        const slotsList = document.getElementById('slotsList');
+        slotsList.innerHTML = '';
+        let openCount = 0;
+        // Only Operator, Management, and Owner can manually toggle bays (Guest and Gate-only cannot)
+        const canToggleBays = me && ROLE_RANK[me.role] >= ROLE_RANK.operator;
+
+        slots.forEach(s => {
+          if (s.open) openCount++;
+          const card = document.createElement('div');
+          card.className = 'slot-card ' + (s.open ? 'open' : 'closed');
+          card.innerHTML = `
+            <div>
+              <strong style="font-size:1.05rem;">${s.name}</strong><br>
+              <span class="status-badge ${s.open ? 'open' : 'closed'}">
+                <span class="dot"></span> ${s.open ? 'Open' : 'Occupied'}
+              </span>
+            </div>
+          `;
+          if (canToggleBays) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-sm';
+            btn.textContent = 'Set ' + (s.open ? 'Occupied' : 'Open');
+            btn.addEventListener('click', () => toggleSlot(s.id));
+            card.appendChild(btn);
+          }
+          slotsList.appendChild(card);
+        });
+        document.getElementById('openNum').textContent = openCount;
+        document.getElementById('occNum').textContent = slots.length - openCount;
+      }
+
+      function toggleSlot(id) {
+        if (!me || ROLE_RANK[me.role] < ROLE_RANK.operator) return;
+        const s = slots.find(x => x.id === id);
+        if (s) {
+          s.open = !s.open;
+          s.open ? sfx.toggleOn() : sfx.toggleOff();
+          save();
+          renderSlots();
+          const stateWord = s.open ? 'OPEN' : 'OCCUPIED';
+          logAction('Set ' + s.name + ' to ' + stateWord);
+          showToast(s.name + ' set to ' + stateWord);
+        }
+      }
+
+      // --- STAFF MANAGEMENT (Management & Owner only; strict rank enforcement) ---
+      function handleHire(e) {
+        if (e) e.preventDefault();
+        if (!me || ROLE_RANK[me.role] < ROLE_RANK.management) return;
+
+        const newUInput = document.getElementById('newU');
+        const newPInput = document.getElementById('newP');
+        const newRoleInput = document.getElementById('newRole');
+
+        const u = newUInput.value.trim();
+        const p = newPInput.value.trim();
+        const role = newRoleInput ? newRoleInput.value : 'operator';
+
+        if (!u || !p) {
+          sfx.error();
+          return showToast('Enter username and password');
+        }
+
+        // Strict check: cannot create a role equal to or higher than your own rank
+        if (ROLE_RANK[role] >= ROLE_RANK[me.role]) {
+          sfx.error();
+          return showToast('You can only hire ranks below your role!');
+        }
+
+        if (users.some(x => x.u.toLowerCase() === u.toLowerCase())) {
+          sfx.error();
+          return showToast('Username or email already exists!');
+        }
+
+        sfx.toggleOn();
+        users.push({ u, p, role });
+        save();
+
+        newUInput.value = '';
+        newPInput.value = '';
+
+        renderStaff();
+        logAction('Created account "' + u + '" with role ' + role.toUpperCase());
+        showToast('Added ' + u + ' (' + role + ')');
+      }
+
+      function renderStaff() {
+        const staffList = document.getElementById('staffList');
+        staffList.innerHTML = '';
+        const myRank = me ? ROLE_RANK[me.role] : 0;
+
+        users.forEach(x => {
+          const targetRank = ROLE_RANK[x.role] || 0;
+          // Can only view passwords or remove accounts strictly below your own rank
+          const isSubordinate = targetRank < myRank && x.u !== me.u;
+
+          const row = document.createElement('div');
+          row.className = 'staff-row';
+
+          const info = document.createElement('div');
+          info.innerHTML = `<strong>${x.u}</strong> <small style="color:var(--muted)">(${x.role})</small><br>`;
+          const pwSpan = document.createElement('span');
+          pwSpan.className = 'pass-txt';
+          pwSpan.textContent = '••••••';
+          info.appendChild(pwSpan);
+
+          const actions = document.createElement('div');
+          if (isSubordinate) {
+            const viewBtn = document.createElement('button');
+            viewBtn.type = 'button';
+            viewBtn.className = 'btn-view';
+            viewBtn.textContent = 'View';
+            viewBtn.addEventListener('click', () => {
+              sfx.click();
+              if (pwSpan.textContent === '••••••') {
+                pwSpan.textContent = x.p;
+                viewBtn.textContent = 'Hide';
+                logAction('Viewed password for "' + x.u + '"');
+              } else {
+                pwSpan.textContent = '••••••';
+                viewBtn.textContent = 'View';
+              }
+            });
+            actions.appendChild(viewBtn);
+
+            const fireBtn = document.createElement('button');
+            fireBtn.type = 'button';
+            fireBtn.className = 'btn-fire';
+            fireBtn.textContent = 'Remove';
+            fireBtn.addEventListener('click', () => {
+              sfx.toggleOff();
+              users = users.filter(item => item.u !== x.u);
+              save();
+              renderStaff();
+              logAction('Removed account "' + x.u + '" (' + x.role.toUpperCase() + ')');
+              showToast('Removed ' + x.u);
+            });
+            actions.appendChild(fireBtn);
+          } else {
+            const lockTag = document.createElement('small');
+            lockTag.style.color = 'var(--muted)';
+            lockTag.textContent = x.u === me.u ? 'You' : 'Protected';
+            actions.appendChild(lockTag);
+          }
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          staffList.appendChild(row);
+        });
+      }
+
+      // --- OWNER AUDIT LOG RENDER ---
+      function renderAudit() {
+        const auditList = document.getElementById('auditList');
+        if (!auditList) return;
+        auditList.innerHTML = '';
+
+        if (auditLogs.length === 0) {
+          auditList.innerHTML = '<p class="sub" style="margin-bottom:0;">No actions recorded yet.</p>';
+          return;
+        }
+
+        auditLogs.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'audit-row';
+          row.innerHTML = `
+            <div class="audit-meta">
+              <span><span class="audit-actor">${item.actor}</span><span class="audit-role-tag">${item.role}</span></span>
+              <span>${item.time}</span>
+            </div>
+            <div>${item.action}</div>
+          `;
+          auditList.appendChild(row);
+        });
+      }
+
+      // --- PROFILE UPDATE ---
+      function handleProfile(e) {
+        if (e) e.preventDefault();
+        if (!me) return;
+        const oldU = me.u;
+        const updatedU = document.getElementById('profU').value.trim();
+        const updatedP = document.getElementById('profP').value.trim();
+        if (!updatedU || !updatedP) return;
+
+        if (updatedU.toLowerCase() !== me.u.toLowerCase() && users.some(x => x.u.toLowerCase() === updatedU.toLowerCase())) {
+          sfx.error();
+          return showToast('Username or email already taken');
+        }
+
+        const target = users.find(x => x.u.toLowerCase() === me.u.toLowerCase());
+        if (target) {
+          target.u = updatedU;
+          target.p = updatedP;
+        }
+        me.u = updatedU;
+        me.p = updatedP;
+        save();
+
+        sfx.toggleOn();
+        document.getElementById('drawerUser').textContent = me.u;
+        if (ROLE_RANK[me.role] >= ROLE_RANK.management) renderStaff();
+        logAction(oldU !== updatedU ? 'Updated profile username from "' + oldU + '" to "' + updatedU + '"' : 'Updated profile password');
+        showToast('Profile updated');
+      }
+
+      // --- ARDUINO USB SERIAL ---
+      async function connectArduino() {
+        sfx.click();
+        if (!('serial' in navigator)) {
+          sfx.error();
+          return alert('Use Chrome on PC/Android for USB Serial.');
+        }
+        try {
+          const port = await navigator.serial.requestPort();
+          await port.open({ baudRate: 9600 });
+          sfx.login();
+          const ardStatus = document.getElementById('ardStatus');
+          ardStatus.textContent = 'Connected';
+          ardStatus.style.color = '#10b981';
+          logAction('Connected Arduino USB hardware');
+          showToast('Arduino connected');
+
+          if (port.writable) {
+            const textEncoder = new TextEncoderStream();
+            textEncoder.readable.pipeTo(port.writable);
+            arduinoWriter = textEncoder.writable.getWriter();
+          }
+
+          const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+          let buf = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += value;
+            const lines = buf.split('\n');
+            buf = lines.pop();
+            lines.forEach(line => {
+              const parts = line.trim().split(':');
+              const s = slots.find(x => x.id == parts[0]);
+              if (s && s.open !== (parts[1] === '1')) {
+                s.open = (parts[1] === '1');
+                s.open ? sfx.toggleOn() : sfx.toggleOff();
+                save();
+                renderSlots();
+                logAction('Sensor updated ' + s.name + ' to ' + (s.open ? 'OPEN' : 'OCCUPIED'), 'Arduino Sensor', 'hardware');
+              }
+            });
+          }
+        } catch (e) { console.error(e); }
+      }
+
+      // --- BIND ALL EVENT LISTENERS ---
+      document.getElementById('tabLogin').addEventListener('click', () => switchAuthMode('login'));
+      document.getElementById('tabSignup').addEventListener('click', () => switchAuthMode('signup'));
+      document.getElementById('toggleLoginPassBtn').addEventListener('click', function () { toggleInputPass('pIn', this); });
+      document.getElementById('toggleRegPassBtn').addEventListener('click', function () { toggleInputPass('regPass', this); });
+
+      document.getElementById('loginForm').addEventListener('submit', handleLogin);
+      document.getElementById('btnSignIn').addEventListener('click', handleLogin);
+      document.getElementById('signupForm').addEventListener('submit', handleSignup);
+      document.getElementById('btnCreateGuest').addEventListener('click', handleSignup);
+
+      document.getElementById('openDrawerBtn').addEventListener('click', () => toggleDrawer(true));
+      document.getElementById('drawerBackdrop').addEventListener('click', () => toggleDrawer(false));
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) sfx.click();
+        showToast(soundEnabled ? 'Sound effects ON' : 'Sound muted');
+      });
+
+      document.getElementById('nav-parking').addEventListener('click', () => navigate('parking'));
+      document.getElementById('nav-staff').addEventListener('click', () => navigate('staff'));
+      document.getElementById('nav-audit').addEventListener('click', () => navigate('audit'));
+      document.getElementById('nav-profile').addEventListener('click', () => navigate('profile'));
+      document.getElementById('nav-hardware').addEventListener('click', () => navigate('hardware'));
+      document.getElementById('btnLogout').addEventListener('click', logout);
+
+      document.getElementById('btnOpenGate').addEventListener('click', triggerOpenGate);
+      document.getElementById('hireForm').addEventListener('submit', handleHire);
+      document.getElementById('btnCreateUser').addEventListener('click', handleHire);
+      document.getElementById('profileForm').addEventListener('submit', handleProfile);
+      document.getElementById('btnSaveProfile').addEventListener('click', handleProfile);
+      document.getElementById('btnConnectArduino').addEventListener('click', connectArduino);
+
+      document.getElementById('btnClearAudit').addEventListener('click', () => {
+        if (!me || me.role !== 'owner') return;
+        sfx.toggleOff();
+        auditLogs = [];
+        logAction('Cleared audit log history');
+        renderAudit();
+        showToast('Audit log cleared');
+      });
+    })();
+  </script>
+</body>
+</html>
